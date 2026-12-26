@@ -42,6 +42,8 @@ Public website integration: published items appear in a new home-page section an
 
 Cloud deployment prerequisites (not provisioned by this change):
 
+Administrator confirmed on 2026-12-26: `fnegmeixu07@gmail.com`. The allowlist is recorded in production and staging configuration; media remains disabled until private storage and Access authentication are provisioned and verified. Cloudflare CLI login expired during deployment preparation and requires renewed browser authorization.
+
 1. Confirm the administrator email allowlist. Create a separate private R2 bucket (no r2.dev/public bucket/custom bucket domain) and a separate D1 database with `media-migrations/0001_library.sql`. Keep them isolated from RFQ.
 2. Protect both `visionhardware.net/studio*` and `visionhardware.net/api/media*` with one Cloudflare Access application allowing only those administrator emails. Do not protect the entire public website. Unprotected `workers.dev` URLs still fail authentication at the Worker.
 3. Set `MEDIA_ACCESS_ISSUER=https://<team>.cloudflareaccess.com`, `MEDIA_ACCESS_AUD=<application audience>`, `MEDIA_ADMIN_EMAILS=<confirmed emails>`, bind `MEDIA_BUCKET`/`MEDIA_DB`, then set `MEDIA_ENABLED=true`. The Worker validates RS256 JWT signatures, issuer, audience, expiry and the explicit email allowlist using pinned `jose`. It does not trust identity headers alone. The JWT is checked directly because the existing Static Assets router does not propagate `ctx.access`.

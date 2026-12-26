@@ -19,6 +19,8 @@ test('upload, edit, publish snapshot, replace, republish, withdraw and archive',
   assert.ok(!(await (await req(env,'/updates/')).text()).includes('A private draft'));
   row=await mutate(env,row,'publish');assert.equal(row.public_snapshot.caption,patch.caption);
   const publicHTML=await (await req(env,'/updates/')).text();assert.ok(publicHTML.includes('&lt;script&gt;'));assert.ok(!publicHTML.includes('<script>not executable'));
+  assert.ok((await (await worker.fetch(new Request(origin+'/products/metal-labels/'),env)).text()).includes('A private draft'));
+  assert.ok(!(await (await worker.fetch(new Request(origin+'/products/chains/'),env)).text()).includes('A private draft'));
   const oldKey=row.public_snapshot.object_key;
   response=await req(env,'/'+row.id+'/file?filename=replacement.webp','PUT',second,{'If-Match':String(row.revision),'Content-Type':'image/webp'});assert.equal(response.status,200);row=await response.json();assert.notEqual(row.object_key,oldKey);assert.equal(row.public_snapshot.object_key,oldKey);
   assert.deepEqual(new Uint8Array(await (await req(env,'/media/public/'+row.id)).arrayBuffer()),new Uint8Array(picture));

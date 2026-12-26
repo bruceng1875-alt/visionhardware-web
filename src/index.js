@@ -61,4 +61,5 @@ if(!['GET','HEAD'].includes(req.method))return new Response('Method not allowed'
  if(path==='/privacy/' && enabled){t='Test data notice';body=enabled.local?privacyNotice:stagingPrivacyNotice}
  if(!body){t='Not Found';status=404;body=band('404 / PAGE NOT FOUND','Page not <em>found.</em>','Please return to our homepage.')+'<section class="section"><div class="wrap">'+link('Back to homepage','/')+'</div></section>'}
  if(path==='/'&&status===200){const section=await homepageMedia(env);const marker='<section class="section about-strip">';body=body.includes(marker)?body.replace(marker,section+marker):body+section;}
+ if(status===200&&/^\/products\/[^/]+\/$/.test(path)){body+=await homepageMedia(env,path.split('/')[2]);}
  const html=page(path,body,t,status,url,env);return new Response(req.method==='HEAD'?null:html,{status,headers:{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}})}};

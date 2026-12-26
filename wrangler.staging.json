@@ -15,6 +15,8 @@
   ],
   "vars": {
     "ENVIRONMENT": "staging",
+    "MEDIA_ENABLED": "false",
+    "MEDIA_ADMIN_EMAILS": "fnegmeixu07@gmail.com",
     "INQUIRIES_ENABLED": "true",
     "PRIVACY_APPROVED": "false",
     "ALLOWED_ORIGINS": "https://visionhardware-web-staging.bruceng1875.workers.dev",

@@ -61,12 +61,14 @@ async function getObject(request,env,key){
  if(range&&!/^bytes=(?:\d+-\d*|-\d+)$/.test(range))throw new MediaError(416,'不支持的范围请求。');
  return env.MEDIA_BUCKET.get(key,range?{range:request.headers}:undefined);
 }
-export async function publishedMedia(env,limit=12){
+export async function publishedMedia(env,limit=12,category=null){
  if(!available(env))return [];
- const {results}=await env.MEDIA_DB.prepare('SELECT id,public_snapshot FROM media_items WHERE public_snapshot IS NOT NULL AND workflow != ? ORDER BY updated_at DESC LIMIT ?').bind('archived',limit).all();
+ const sql='SELECT id,public_snapshot FROM media_items WHERE public_snapshot IS NOT NULL AND workflow != ?'+(category?" AND json_extract(public_snapshot, '$.category') = ?":'')+' ORDER BY updated_at DESC LIMIT ?';
+ const query=env.MEDIA_DB.prepare(sql);
+ const {results}=await (category?query.bind('archived',category,limit):query.bind('archived',limit)).all();
  return results.map(row=>({id:row.id,...JSON.parse(row.public_snapshot)}));
 }
-export async function homepageMedia(env){try{return publicSection(await publishedMedia(env,3));}catch{console.error('Published media temporarily unavailable');return '';}}
+export async function homepageMedia(env,category=null){try{return publicSection(await publishedMedia(env,category?60:3,category));}catch{console.error('Published media temporarily unavailable');return '';}}
 export async function handleMedia(request,env){
  const url=new URL(request.url),path=url.pathname;
  if(!path.startsWith('/studio')&&!path.startsWith('/api/media')&&!path.startsWith('/media/public/')&&path!=='/updates/')return null;
