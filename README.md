@@ -30,6 +30,27 @@ Cloudflare Workers Builds is connected to this repository, tracking the `main` b
 
 The site is still a client-review preview. Before public launch, replace illustrative products, confirm company details, activate and test inquiries, and remove the `noindex` directive only after approval.
 
+## Content Studio — local preview, 2026-12-26
+
+Start `PORT=8792 node scripts/preview.mjs` (PowerShell: `$env:PORT='8792'; node scripts/preview.mjs`) and open http://127.0.0.1:8792/studio/ . The server binds only to loopback. Uploads are durable in `.local/media-files/`; metadata is in the separate `.local/media.sqlite`. These paths are ignored by Git. Back up both together.
+
+Supports image/video upload, category/platform labels, captions, search, draft/ready/archive states, original download, file replacement and explicit website publication. Images up to 20MB (JPEG/PNG/WebP/GIF); videos up to 40MB (MP4/WebM). Filename and declared MIME alone are not trusted; file signatures and streamed size limits are checked. Video byte-range requests are supported.
+
+Publication uses a snapshot: editing or replacing a published asset does not expose the new file or caption until an administrator republishes it. Unpublish or archive withdraws it from the public endpoints. No permanent deletion UI exists; historical objects remain private. Platform tags do not automatically post to social networks. The local preview includes three demonstration uploads from existing project assets and one local-only publication.
+
+Public website integration: published items appear in a new home-page section and `/updates/`. Drafts are excluded. Administrative pages, files and APIs are `noindex` and `no-store`. Media functionality is disabled unless `MEDIA_ENABLED=true`, `MEDIA_DB` and `MEDIA_BUCKET` exist; existing production settings have not been changed. The production site is still running the previous release.
+
+Cloud deployment prerequisites (not provisioned by this change):
+
+1. Confirm the administrator email allowlist. Create a separate private R2 bucket (no r2.dev/public bucket/custom bucket domain) and a separate D1 database with `media-migrations/0001_library.sql`. Keep them isolated from RFQ.
+2. Protect both `visionhardware.net/studio*` and `visionhardware.net/api/media*` with one Cloudflare Access application allowing only those administrator emails. Do not protect the entire public website. Unprotected `workers.dev` URLs still fail authentication at the Worker.
+3. Set `MEDIA_ACCESS_ISSUER=https://<team>.cloudflareaccess.com`, `MEDIA_ACCESS_AUD=<application audience>`, `MEDIA_ADMIN_EMAILS=<confirmed emails>`, bind `MEDIA_BUCKET`/`MEDIA_DB`, then set `MEDIA_ENABLED=true`. The Worker validates RS256 JWT signatures, issuer, audience, expiry and the explicit email allowlist using pinned `jose`. It does not trust identity headers alone. The JWT is checked directly because the existing Static Assets router does not propagate `ctx.access`.
+4. Validate in the isolated staging environment first: allowed/denied login, private uploads, images, actual video playback/range requests, edit/replace snapshot isolation, publish/unpublish, archive/restore, and production-site integration. Do not enable a public upload endpoint without authentication.
+
+Validation: 33 Node tests and Wrangler dry-run passed. Browser checked batch upload, editing and explicit publication to the local preview. Large-file behavior and real Access/R2/D1 integration still need staging verification.
+
+Access references: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/ and https://developers.cloudflare.com/workers/configuration/cloudflare-access/ .
+
 ## Production release — 2026-11-17
 
 The supplied company/product content is now deployed to visionhardware.net: 22 product families, 56 reference pages, WebP images and company contact details. Production quotations currently use the company email link; the online form and automatic notifications remain isolated in staging until verified production sending and privacy processing are configured. Search indexing remains disabled pending SEO release review.
